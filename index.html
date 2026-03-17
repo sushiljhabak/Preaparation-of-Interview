@@ -1,0 +1,583 @@
+
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans, sans-serif); }
+
+  .hero {
+    background: linear-gradient(135deg, #0c1a2e 0%, #1a3a5c 100%);
+    color: white;
+    padding: 24px 28px 20px;
+    border-radius: var(--border-radius-lg, 12px);
+    margin-bottom: 18px;
+  }
+  .hero-name { font-size: 22px; font-weight: 500; color: #F9CB42; margin-bottom: 4px; }
+  .hero-sub { font-size: 13px; color: #9fc4e8; margin-bottom: 12px; }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .hstat {
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .hstat-num { font-size: 18px; font-weight: 500; color: #F9CB42; }
+  .hstat-label { font-size: 11px; color: #8ab8d8; margin-top: 2px; }
+
+  .section-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 20px;
+    background: var(--color-background-primary);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: #0c447c;
+    color: #B5D4F4;
+    border-color: #0c447c;
+  }
+  .tab-btn:hover:not(.active) { background: var(--color-background-secondary); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .q-card {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg, 12px);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .q-card:hover { border-color: var(--color-border-secondary); }
+
+  .q-header {
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--color-background-primary);
+    user-select: none;
+  }
+  .q-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .q-text { flex: 1; }
+  .q-num { font-size: 11px; font-weight: 500; margin-bottom: 3px; }
+  .q-question { font-size: 14px; font-weight: 500; color: var(--color-text-primary); line-height: 1.4; }
+  .q-toggle {
+    font-size: 16px;
+    color: var(--color-text-tertiary);
+    flex-shrink: 0;
+    transition: transform 0.25s;
+    margin-top: 2px;
+  }
+  .q-toggle.open { transform: rotate(180deg); }
+
+  .q-body {
+    display: none;
+    padding: 0 16px 16px 54px;
+    background: var(--color-background-primary);
+    border-top: 0.5px solid var(--color-border-tertiary);
+  }
+  .q-body.open { display: block; }
+
+  .answer-intro {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    padding: 10px 0 8px;
+    font-style: italic;
+    border-bottom: 0.5px dashed var(--color-border-tertiary);
+    margin-bottom: 10px;
+  }
+
+  .point {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 7px;
+    align-items: flex-start;
+  }
+  .point-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .point-text { font-size: 13px; color: var(--color-text-primary); line-height: 1.55; }
+  .num-tag {
+    display: inline-block;
+    background: var(--color-background-info);
+    color: var(--color-text-info);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+  .kw {
+    display: inline-block;
+    background: var(--color-background-warning);
+    color: var(--color-text-warning);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+  .iac-tag {
+    display: inline-block;
+    background: var(--color-background-success);
+    color: var(--color-text-success);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin: 0 2px;
+  }
+
+  .closer {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--color-background-secondary);
+    border-radius: 8px;
+    border-left: 3px solid #0c447c;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    font-style: italic;
+  }
+
+  .self-intro {
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg, 12px);
+    overflow: hidden;
+  }
+  .si-header {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #042C53, #0c447c);
+    color: white;
+  }
+  .si-title { font-size: 16px; font-weight: 500; color: #B5D4F4; margin-bottom: 4px; }
+  .si-sub { font-size: 12px; color: #7aadda; }
+  .si-body { padding: 16px 18px; }
+  .si-section { margin-bottom: 14px; }
+  .si-sec-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--color-text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 7px;
+  }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 0.5px solid;
+  }
+  .tag-blue { background: #E6F1FB; color: #185FA5; border-color: #85B7EB; }
+  .tag-green { background: #EAF3DE; color: #3B6D11; border-color: #97C459; }
+  .tag-amber { background: #FAEEDA; color: #854F0B; border-color: #EF9F27; }
+  .tag-teal { background: #E1F5EE; color: #0F6E56; border-color: #5DCAA5; }
+
+  @media (prefers-color-scheme: dark) {
+    .hero { background: linear-gradient(135deg, #04192e 0%, #0e2a45 100%); }
+    .tag-blue { background: #042C53; color: #B5D4F4; border-color: #185FA5; }
+    .tag-green { background: #173404; color: #C0DD97; border-color: #3B6D11; }
+    .tag-amber { background: #412402; color: #FAC775; border-color: #854F0B; }
+    .tag-teal { background: #04342C; color: #9FE1CB; border-color: #0F6E56; }
+    .si-header { background: linear-gradient(135deg, #03162b, #0a2e50); }
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--color-border-tertiary);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #378ADD;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  .cat-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-tertiary);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+</style>
+
+<div style="padding: 4px 0 20px;">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-name">Sushil Jhabak — Interview Toolkit</div>
+    <div class="hero-sub">Senior Manager – Materials · Electrosteel Castings Limited → IAC Electricals Pvt. Ltd.</div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-num">20+</div><div class="hstat-label">Yrs SCM</div></div>
+      <div class="hstat"><div class="hstat-num">356K</div><div class="hstat-label">TPA Scale</div></div>
+      <div class="hstat"><div class="hstat-num">35+</div><div class="hstat-label">Team Led</div></div>
+      <div class="hstat"><div class="hstat-num">4 ISO</div><div class="hstat-label">Standards</div></div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="section-tabs">
+    <button class="tab-btn active" onclick="showTab('intro')">About Me</button>
+    <button class="tab-btn" onclick="showTab('procurement')">Procurement</button>
+    <button class="tab-btn" onclick="showTab('scm')">Supply Chain</button>
+    <button class="tab-btn" onclick="showTab('sap')">SAP & Digital</button>
+    <button class="tab-btn" onclick="showTab('leadership')">Leadership</button>
+    <button class="tab-btn" onclick="showTab('iac')">IAC Specific</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+
+  <!-- INTRO -->
+  <div class="panel active" id="tab-intro">
+    <div class="self-intro">
+      <div class="si-header">
+        <div class="si-title">Tell me about yourself</div>
+        <div class="si-sub">Opening pitch — connect your story to IAC's 65-year legacy</div>
+      </div>
+      <div class="si-body">
+        <div class="si-section">
+          <div class="si-sec-label">Opening (15 sec)</div>
+          <div class="point"><div class="point-dot" style="background:#378ADD"></div><div class="point-text">I'm a <span class="kw">Strategic Procurement & SCM professional</span> with <span class="num-tag">20+ years</span> of unbroken excellence — progressing through <span class="num-tag">5 roles</span> at Electrosteel Castings, India's largest DI pipe manufacturer.</div></div>
+        </div>
+        <div class="si-section">
+          <div class="si-sec-label">Core Value Proposition (20 sec)</div>
+          <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">Led procurement for a <span class="num-tag">356K TPA</span> plant — managing <span class="kw">raw materials, spares, capital goods</span> — from vendor evaluation → PO → delivery → payment.</div></div>
+          <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">Spearheaded <span class="kw">SAP S/4HANA rollout</span> achieving <span class="num-tag">~20%</span> operational efficiency gain; integrated Power BI dashboards for real-time spend visibility.</div></div>
+          <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">Maintained <span class="num-tag">4 ISO standards</span> simultaneously — 9001, 14001, 45001, SA 8001 — with zero audit non-conformances.</div></div>
+        </div>
+        <div class="si-section">
+          <div class="si-sec-label">IAC Connect (15 sec)</div>
+          <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text">IAC's <span class="iac-tag">65-year legacy</span> of powering <span class="iac-tag">47+ countries</span> with <span class="iac-tag">7000+ projects</span> aligns perfectly with my background in <span class="kw">high-volume, quality-critical manufacturing procurement</span>.</div></div>
+          <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text">I bring a proven system of <span class="kw">cost reduction, vendor governance, and digital transformation</span> — directly transferable to IAC's global supply chain and <span class="iac-tag">100% on-time delivery</span> promise.</div></div>
+        </div>
+        <div class="si-section">
+          <div class="si-sec-label">Key Strengths (tags)</div>
+          <div class="tag-row">
+            <span class="tag tag-blue">Strategic Sourcing</span>
+            <span class="tag tag-blue">SAP S/4HANA</span>
+            <span class="tag tag-green">Cost Reduction</span>
+            <span class="tag tag-green">Vendor Development</span>
+            <span class="tag tag-amber">MIS & Analytics</span>
+            <span class="tag tag-amber">ISO Compliance</span>
+            <span class="tag tag-teal">Team Leadership</span>
+            <span class="tag tag-teal">ESG Procurement</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCUREMENT -->
+  <div class="panel" id="tab-procurement">
+    <div class="cat-label">Strategic Procurement & Sourcing Questions</div>
+
+    <div class="q-card" id="q1">
+      <div class="q-header" onclick="toggleQ('q1')">
+        <div class="q-icon" style="background:#E6F1FB; color:#185FA5">Q1</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#185FA5">Procurement Strategy</div>
+          <div class="q-question">How have you driven cost reduction without compromising quality?</div>
+        </div>
+        <div class="q-toggle" id="q1-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q1-body">
+        <div class="answer-intro">"Strong answer — lead with numbers, close with IAC alignment"</div>
+        <div class="point"><div class="point-dot" style="background:#378ADD"></div><div class="point-text"><span class="kw">Techno-commercial evaluation</span> — balanced technical specs with commercial terms; avoided over-specification that inflates cost.</div></div>
+        <div class="point"><div class="point-dot" style="background:#378ADD"></div><div class="point-text"><span class="kw">Vendor consolidation</span> — reduced dependency, increased volume per supplier → leveraged better pricing without single-source risk.</div></div>
+        <div class="point"><div class="point-dot" style="background:#378ADD"></div><div class="point-text"><span class="kw">ABC Analysis</span> — focused strategic negotiation on high-value A-category items; automated B & C procurement via SAP.</div></div>
+        <div class="point"><div class="point-dot" style="background:#378ADD"></div><div class="point-text">Led procurement for <span class="num-tag">MBF Realignment</span>, <span class="num-tag">Blast Furnace 700→1000 TPD</span> upgrade, Sinter Plant — negotiated capital goods under tight budget.</div></div>
+        <div class="closer">At IAC: With <span class="iac-tag">10.5 billion parts delivered</span> globally, I'd apply same techno-commercial rigor to hardware fittings sourcing — ensuring zero-failure quality at optimised cost, supporting IAC's <span class="iac-tag">zero failure guarantee</span>.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q2">
+      <div class="q-header" onclick="toggleQ('q2')">
+        <div class="q-icon" style="background:#E6F1FB; color:#185FA5">Q2</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#185FA5">Vendor Management</div>
+          <div class="q-question">How do you build and manage a high-performance vendor ecosystem?</div>
+        </div>
+        <div class="q-toggle" id="q2-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q2-body">
+        <div class="answer-intro">"This is your strongest domain — be specific and confident"</div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Supplier evaluation & rating system</span> — scored vendors on quality, delivery, price, and compliance; periodic reviews.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Vendor development programs</span> — onboarded new vendors for critical categories to reduce supply risk and dependency.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Long-term rate contracts</span> — finalized annual contracts with price-band protection; reduced spot buying premium by <span class="num-tag">~15-20%</span>.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Alternative source identification</span> — for store & spares, built secondary sources ensuring supply continuity during disruptions.</div></div>
+        <div class="closer">At IAC: For transmission hardware fittings sourced across <span class="iac-tag">47 countries</span>, I'd bring structured vendor governance — quality audits, delivery KPIs, and strategic partnerships — supporting IAC's <span class="iac-tag">100% on-time delivery</span> commitment.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q3">
+      <div class="q-header" onclick="toggleQ('q3')">
+        <div class="q-icon" style="background:#E6F1FB; color:#185FA5">Q3</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#185FA5">Contract Negotiation</div>
+          <div class="q-question">Describe a high-value negotiation you led. What was the outcome?</div>
+        </div>
+        <div class="q-toggle" id="q3-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q3-body">
+        <div class="answer-intro">"Use the STAR structure — Situation, Task, Action, Result"</div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text"><span class="kw">Capital project procurement</span> — led high-value negotiations for Blast Furnace upgrade (700→1000 TPD), DIP & CPP Shutdown projects at Khardah Works.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text">Process: <span class="kw">spend benchmarking → market intelligence → multi-round negotiation → compliant, risk-mitigated contracts</span>.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text">Outcome: Measurable savings without quality compromise; supplier performance monitored via SAP-linked KPIs.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text">ESG lens: negotiated waste recycling and material reuse clauses — aligned with <span class="num-tag">ISO 14001</span> and SA 8001 standards.</div></div>
+        <div class="closer">At IAC: For <span class="iac-tag">HTLS conductor fittings</span>, <span class="iac-tag">OPGW/ADSS accessories</span> and capital procurement across 7+ project sites, same negotiation discipline would drive measurable savings and de-risk supply.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCM -->
+  <div class="panel" id="tab-scm">
+    <div class="cat-label">Supply Chain & Inventory Management Questions</div>
+
+    <div class="q-card" id="q4">
+      <div class="q-header" onclick="toggleQ('q4')">
+        <div class="q-icon" style="background:#E1F5EE; color:#0F6E56">Q4</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#0F6E56">Inventory Optimization</div>
+          <div class="q-question">How do you manage inventory across a large multi-site operation?</div>
+        </div>
+        <div class="q-toggle" id="q4-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q4-body">
+        <div class="answer-intro">"Showcase your system — ABC, safety stock, SAP, MIS"</div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">Managed inventory across <span class="num-tag">2 plants</span> — Khardah Works (raw materials, spares, paint) + Bansberia Works — covering <span class="num-tag">356K TPA</span> production support.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">ABC Analysis</span> — classified ~5000+ SKUs; defined safety stock, reorder points, and min-max levels per category.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">FSN-based classification</span> — Fast/Slow/Non-moving analysis to proactively identify dead stock; reduced carrying cost.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Shelf-life & aging reports</span> — monthly MIS tracking overdue, non-moving, and returnable gate passes.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text"><span class="kw">Perpetual stock taking</span> — real-time inventory accuracy; reduced discrepancies and reconciliation effort.</div></div>
+        <div class="closer">At IAC: With <span class="iac-tag">7000+ projects globally</span> and a full-spectrum product range from <span class="iac-tag">11kV to 800kV</span>, I'd implement the same inventory intelligence system — ensuring critical fittings are always available without excess carrying cost.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q5">
+      <div class="q-header" onclick="toggleQ('q5')">
+        <div class="q-icon" style="background:#E1F5EE; color:#0F6E56">Q5</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#0F6E56">Supply Chain Risk</div>
+          <div class="q-question">How have you managed supply chain disruptions and risk mitigation?</div>
+        </div>
+        <div class="q-toggle" id="q5-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q5-body">
+        <div class="answer-intro">"Connect to IAC's zero-delay delivery guarantee"</div>
+        <div class="point"><div class="point-dot" style="background:#639922"></div><div class="point-text"><span class="kw">Dual/multi-sourcing</span> — for critical spares and raw materials, always maintained alternate approved vendors.</div></div>
+        <div class="point"><div class="point-dot" style="background:#639922"></div><div class="point-text"><span class="kw">Lead time analysis</span> — mapped vendor lead times into SAP reorder triggers; ensured no production stoppage.</div></div>
+        <div class="point"><div class="point-dot" style="background:#639922"></div><div class="point-text"><span class="kw">Safety stock monitoring</span> — dynamically adjusted buffers based on demand volatility and supplier reliability scores.</div></div>
+        <div class="point"><div class="point-dot" style="background:#639922"></div><div class="point-text">Risk mitigated across <span class="num-tag">7 major capital projects</span> — Blast Furnace, Sinter, R&D Coating, Induction Furnace — without supply gaps.</div></div>
+        <div class="closer">At IAC: Supporting <span class="iac-tag">700+ utilities & EPCs worldwide</span>, supply continuity is non-negotiable. My proactive risk management — alternate sources, SAP-triggered reorders, dynamic safety stock — directly supports IAC's <span class="iac-tag">100% on-time delivery guarantee</span>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAP -->
+  <div class="panel" id="tab-sap">
+    <div class="cat-label">SAP, Digital Transformation & MIS Questions</div>
+
+    <div class="q-card" id="q6">
+      <div class="q-header" onclick="toggleQ('q6')">
+        <div class="q-icon" style="background:#FAEEDA; color:#854F0B">Q6</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#854F0B">SAP Implementation</div>
+          <div class="q-question">Tell us about your SAP S/4HANA rollout experience and impact.</div>
+        </div>
+        <div class="q-toggle" id="q6-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q6-body">
+        <div class="answer-intro">"This is a differentiator — most candidates don't have live rollout experience"</div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text"><span class="kw">Led full SAP S/4HANA rollout</span> for materials department — go-live across all ECL sites including Khardah and Bansberia.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text">Result: <span class="num-tag">~20%</span> operational efficiency improvement — live inventory visibility, automated PO workflows, faster vendor payment cycles.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text"><span class="kw">SAP MM + FICO integration</span> — ensured seamless accounts payable, GRN, and budget control within one system.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text"><span class="kw">Power BI + SAP BW/BPC dashboards</span> — built procurement analytics, rejection rates, aging, shelf-life, and cost center tracking.</div></div>
+        <div class="point"><div class="point-dot" style="background:#BA7517"></div><div class="point-text">Additionally: integrated <span class="kw">M-Junction platform</span>, Gate Pass module, Stock Aging reports — digital end-to-end materials flow.</div></div>
+        <div class="closer">At IAC: With global operations across <span class="iac-tag">47 countries</span> and <span class="iac-tag">700+ customers</span>, I'd bring SAP expertise to streamline procurement analytics, spend visibility, and supply chain dashboards — enabling data-driven decisions at leadership level.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q7">
+      <div class="q-header" onclick="toggleQ('q7')">
+        <div class="q-icon" style="background:#FAEEDA; color:#854F0B">Q7</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#854F0B">MIS & Reporting</div>
+          <div class="q-question">How do you use data and MIS to drive procurement decisions?</div>
+        </div>
+        <div class="q-toggle" id="q7-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q7-body">
+        <div class="answer-intro">"Lead with the reporting framework you built"</div>
+        <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text"><span class="kw">Monthly comprehensive MIS</span> — Inventory Levels, ABC Analysis, Rejection Rates, Safety Stock, Aging, Shelf-Life, Non-moving, Overdue returnable gate passes.</div></div>
+        <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text"><span class="kw">Cost Center & WBS element tracking</span> — order-wise reporting enabling project-level cost accountability.</div></div>
+        <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text"><span class="kw">Family-wise consumption analytics</span> — FSN-based classification for proactive demand forecasting and slow-moving identification.</div></div>
+        <div class="point"><div class="point-dot" style="background:#EF9F27"></div><div class="point-text">Enabled <span class="kw">senior leadership decisions</span> — strategic sourcing reviews, vendor rationalization, budget vs actual spend.</div></div>
+        <div class="closer">At IAC: I'd build MIS frameworks to track procurement efficiency, vendor performance, and material costs — feeding real-time insights to support IAC's expansion into new markets and projects.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEADERSHIP -->
+  <div class="panel" id="tab-leadership">
+    <div class="cat-label">Leadership, Team & Compliance Questions</div>
+
+    <div class="q-card" id="q8">
+      <div class="q-header" onclick="toggleQ('q8')">
+        <div class="q-icon" style="background:#EEEDFE; color:#534AB7">Q8</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#534AB7">Team Leadership</div>
+          <div class="q-question">How do you build and develop high-performing procurement teams?</div>
+        </div>
+        <div class="q-toggle" id="q8-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q8-body">
+        <div class="answer-intro">"Your 5-promotion story IS the answer — own it"</div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text">Led <span class="num-tag">35+</span> procurement & stores professionals — built culture of ownership, accountability, and continuous improvement.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text"><span class="kw">KRA-driven performance management</span> — individual goals aligned to department and plant objectives.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text"><span class="kw">Leadership pipeline</span> — mentored team members for higher responsibilities; promoted ownership culture.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text"><span class="kw">TPM & Kaizen champion</span> — implemented 5S across materials dept; Pratibha & Pride Awards 2025 — Platinum, Silver, Bronze.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text">My own journey — <span class="num-tag">Executive → Sr. Executive → Dy. Manager → Manager → Sr. Manager</span> in <span class="num-tag">17 years</span> — reflects the growth I replicate in my teams.</div></div>
+        <div class="closer">At IAC: I'd build a procurement team culture aligned with IAC's <span class="iac-tag">zero failure</span> and <span class="iac-tag">zero delay</span> philosophy — where every team member owns their KPIs and drives measurable outcomes.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q9">
+      <div class="q-header" onclick="toggleQ('q9')">
+        <div class="q-icon" style="background:#EEEDFE; color:#534AB7">Q9</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#534AB7">ISO & Compliance</div>
+          <div class="q-question">How have you ensured compliance across multi-standard ISO environments?</div>
+        </div>
+        <div class="q-toggle" id="q9-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q9-body">
+        <div class="answer-intro">"This directly maps to IAC's ISO 9001, 14001, 45001, NABL credentials"</div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text">Maintained <span class="kw">simultaneous compliance</span>: ISO 9001:2015 · ISO 14001:2015 · ISO 45001:2018 · SA 8001 — <span class="num-tag">zero audit non-conformances</span>.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text"><span class="kw">ESG & sustainable procurement</span> — waste disposal, recycling, material reuse processes aligned with ISO 14001 environmental mandate.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text"><span class="kw">GST & e-Waybill</span> statutory compliance — ensured all procurement transactions adhered to tax and logistics regulations.</div></div>
+        <div class="point"><div class="point-dot" style="background:#7F77DD"></div><div class="point-text">ISO 45001 Internal Auditor certified (BSI Training, Sep'18) — active participant in internal audits across departments.</div></div>
+        <div class="closer">IAC holds <span class="iac-tag">ISO 9001, 14001, 45001</span> plus NABL and RETIE certifications. My 4-standard compliance track record means I can immediately contribute to sustaining and expanding IAC's quality & safety credentials.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IAC SPECIFIC -->
+  <div class="panel" id="tab-iac">
+    <div class="cat-label">IAC-Specific & Situational Questions</div>
+
+    <div class="q-card" id="q10">
+      <div class="q-header" onclick="toggleQ('q10')">
+        <div class="q-icon" style="background:#E1F5EE; color:#0F6E56">Q10</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#0F6E56">Why IAC?</div>
+          <div class="q-question">Why do you want to join IAC Electricals specifically?</div>
+        </div>
+        <div class="q-toggle" id="q10-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q10-body">
+        <div class="answer-intro">"Be specific — show you've researched IAC deeply"</div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">IAC's <span class="iac-tag">65-year legacy</span> of zero-failure hardware powering grids across <span class="iac-tag">47 countries</span> — this is a company that treats quality as non-negotiable, exactly like I do.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">India's energy sector is at an inflection point — <span class="kw">HTLS conductor upgrades, OPGW/ADSS rollout, ERS systems</span> are scaling rapidly; IAC's full-spectrum portfolio positions it at the centre of this growth.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">IAC's <span class="iac-tag">NABL-accredited in-house lab</span> — only one in India — signals deep R&D investment; I want to align procurement strategy to fuel this innovation pipeline.</div></div>
+        <div class="point"><div class="point-dot" style="background:#1D9E75"></div><div class="point-text">Kolkata-based headquarters aligns with my location (Howrah, WB) — I bring deep local supply chain network knowledge across eastern India.</div></div>
+        <div class="closer">I've spent 20 years building procurement ecosystems for a manufacturer that supports national infrastructure. IAC is where I can scale that expertise globally — supporting <span class="iac-tag">700+ utilities and EPCs</span> across the world's power grids.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q11">
+      <div class="q-header" onclick="toggleQ('q11')">
+        <div class="q-icon" style="background:#E1F5EE; color:#0F6E56">Q11</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#0F6E56">Value Addition</div>
+          <div class="q-question">What specific value will you add to IAC in the first 90 days?</div>
+        </div>
+        <div class="q-toggle" id="q11-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q11-body">
+        <div class="answer-intro">"Show you've mapped your skills to IAC's operational needs"</div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Day 1–30:</span> Deep-dive into IAC's current procurement processes, vendor base, and SAP/ERP landscape — identify quick-win gaps.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Day 31–60:</span> Implement <span class="kw">ABC/FSN inventory classification</span> for critical hardware fittings — define safety stock, reduce dead inventory carrying cost.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Day 61–90:</span> Build <span class="kw">vendor performance scorecard</span> — rating system for key suppliers supporting HTLS, OPGW, and ERS product lines.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text">Medium term: Establish <span class="kw">MIS procurement dashboard</span> — real-time spend analytics, rejection tracking, on-time delivery KPIs per product line.</div></div>
+        <div class="closer">My <span class="num-tag">20+</span> years of doing this at scale means I don't need a learning curve for fundamentals — I bring a ready-made toolkit that can be deployed immediately to strengthen IAC's supply chain resilience and cost efficiency.</div>
+      </div>
+    </div>
+
+    <div class="q-card" id="q12">
+      <div class="q-header" onclick="toggleQ('q12')">
+        <div class="q-icon" style="background:#E1F5EE; color:#0F6E56">Q12</div>
+        <div class="q-text">
+          <div class="q-num" style="color:#0F6E56">Situational</div>
+          <div class="q-question">How would you scale IAC's procurement for global project expansion?</div>
+        </div>
+        <div class="q-toggle" id="q12-toggle">▼</div>
+      </div>
+      <div class="q-body" id="q12-body">
+        <div class="answer-intro">"Tie your ECL scale-up story to IAC's global ambition"</div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text">I scaled ECL Khardah from <span class="num-tag">50K TPA (1995)</span> to <span class="num-tag">356K TPA (2025)</span> — a <span class="num-tag">7x</span> scale-up; procurement systems scaled proportionally with zero supply disruption.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Procurement infrastructure</span> for scale: SAP-driven automation, multi-vendor ecosystem, and project-based WBS procurement.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Global sourcing strategy</span> — for IAC's export markets across <span class="iac-tag">47 countries</span>, I'd map local content requirements, import substitution, and strategic international sourcing.</div></div>
+        <div class="point"><div class="point-dot" style="background:#0F6E56"></div><div class="point-text"><span class="kw">Cross-functional collaboration</span> — align procurement with IAC's Design Engineering, NABL Testing, and Prototype Development teams for new product launch timelines.</div></div>
+        <div class="closer">IAC's <span class="iac-tag">7000+ projects</span> globally demand a procurement function that thinks beyond cost — it must ensure availability, quality, and speed simultaneously. That's exactly the operating model I've run for <span class="num-tag">17+ years</span>.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showTab(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+    updateProgress();
+  }
+
+  function toggleQ(id) {
+    const body = document.getElementById(id + '-body');
+    const toggle = document.getElementById(id + '-toggle');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    toggle.classList.toggle('open', !isOpen);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = document.querySelectorAll('.q-body').length;
+    const opened = document.querySelectorAll('.q-body.open').length;
+    const pct = Math.round((opened / total) * 100);
+    document.getElementById('prog').style.width = pct + '%';
+  }
+</script>
